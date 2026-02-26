@@ -1,0 +1,197 @@
+# Node.js — What You Need To Know 🎯
+
+---
+
+## What Is It?
+
+> "Node.js is a JavaScript runtime that lets you run JavaScript on the server — outside the browser"
+
+---
+
+## Why It Matters For You:
+
+| Reason | Explanation |
+|--------|------------|
+| Next.js runs on it | Every Next.js app needs Node.js |
+| npm uses it | Package management |
+| API routes use it | Next.js API routes run on Node.js |
+| You already use it | Without knowing it! |
+
+---
+
+## 1. Core Concepts
+
+```javascript
+// Node.js runs JS on server
+// No window, no document — those are browser only
+
+// What you have instead
+process.env.API_URL  // environment variables
+__dirname            // current directory
+require()            // import modules (old way)
+import               // import modules (new way)
+```
+
+---
+
+## 2. npm (Most Important Part)
+
+```bash
+# Install all dependencies
+npm install
+
+# Install a package
+npm install axios
+
+# Install dev dependency
+npm install jest --save-dev
+
+# Run scripts
+npm run dev      # start development
+npm run build    # build for production
+npm run test     # run tests
+```
+
+---
+
+## 3. package.json
+
+```json
+{
+  "name": "mobile-de-frontend",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "jest"
+  },
+  "dependencies": {
+    "next": "14.0.0",
+    "react": "18.0.0"
+  },
+  "devDependencies": {
+    "typescript": "5.0.0",
+    "jest": "29.0.0"
+  }
+}
+```
+
+---
+
+## 4. Environment Variables
+
+```bash
+# .env.local
+NEXT_PUBLIC_API_URL=http://localhost:8080
+DB_PASSWORD=secret123
+```
+
+```javascript
+// Access in code
+process.env.NEXT_PUBLIC_API_URL
+process.env.DB_PASSWORD
+```
+
+---
+
+## 5. Modules (Import/Export)
+
+```javascript
+// CommonJS (old Node.js way)
+const express = require('express');
+module.exports = { getCars };
+
+// ES Modules (modern way)
+import express from 'express';
+export const getCars = () => {};
+export default function handler() {}
+```
+
+---
+
+## 6. Async In Node.js
+
+```javascript
+// Callbacks (old way - avoid)
+fs.readFile('file.txt', (err, data) => {
+  console.log(data);
+});
+
+// Promises (better)
+fs.promises.readFile('file.txt')
+  .then(data => console.log(data));
+
+// Async/Await (modern - use this) ✅
+const data = await fs.promises.readFile('file.txt');
+```
+
+---
+
+## 7. Simple HTTP Server
+
+```javascript
+// Pure Node.js server
+const http = require('http');
+
+const server = http.createServer((req, res) => {
+  res.writeHead(200);
+  res.end('Hello World');
+});
+
+server.listen(3000);
+// Next.js does this for you automatically!
+```
+
+---
+
+## 8. File System
+
+```javascript
+const fs = require('fs');
+
+// Read file
+const data = fs.readFileSync('file.txt', 'utf8');
+
+// Write file
+fs.writeFileSync('file.txt', 'Hello World');
+
+// Check if exists
+fs.existsSync('file.txt'); // true/false
+```
+
+---
+
+## What You Actually Need For Interview:
+
+| Topic | Priority | Why |
+|-------|---------|-----|
+| npm commands | 🔴 Must | Used every day |
+| package.json | 🔴 Must | Every project has it |
+| Environment variables | 🔴 Must | Config management |
+| Import/export | 🔴 Must | Used everywhere |
+| Async/await | 🔴 Must | Already know this! |
+| What Node.js is | 🔴 Must | Basic knowledge |
+| HTTP server | 🟢 Nice | Next.js handles this |
+| File system | 🟢 Nice | Rarely needed |
+
+---
+
+## One Line For Each:
+
+| Concept | Remember |
+|---------|---------|
+| Node.js | JS runtime on server |
+| npm | Package manager |
+| package.json | Project config + dependencies |
+| process.env | Access environment variables |
+| require/import | Load modules |
+| Async/await | Already know this from React! |
+
+---
+
+**Honest truth:**
+
+You already use Node.js every day through Next.js. You don't need to know it deeply — just understand:
+
+> "Node.js powers Next.js behind the scenes. I use it through npm, environment variables, and API routes without thinking about it directly" 🎯

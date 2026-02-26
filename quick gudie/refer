@@ -1,0 +1,122 @@
+Prioritize these compact cheat sheets for quick reference during prep. [ericjinks](https://ericjinks.com/blog/2022/typescript-react-cheatsheet/)
+
+## Frontend: React/Next.js/TypeScript
+
+**Key Types** [rmolinamir.github](https://rmolinamir.github.io/typescript-cheatsheet/)
+- Props: `interface Props { name: string; onClick?: () => void; }`  
+- State hook: `const [count, setCount] = useState<number>(0);`  
+- useEffect: `useEffect(() => { ... }, [dep]);`  
+- Event handlers: `const handleClick = (e: React.MouseEvent) => { ... };`  
+- FC: `const MyComp: React.FC<Props> = ({ name }) => <div>{name}</div>;`
+
+**Next.js Basics** [ericjinks](https://ericjinks.com/blog/2022/typescript-react-cheatsheet/)
+- Page: `export default function Page() { return <div>Home</div>; }`  
+- Data fetch: `async function getData() { 'use server'; return await fetch(...); }`  
+- Link: `<Link href="/about">About</Link>`
+
+**Common Patterns**  
+```
+- useCallback: const memoized = useCallback(fn, [deps]);
+- useRef: const inputRef = useRef<HTMLInputElement>(null);
+- Conditional render: {condition ? <Comp /> : <Other />}
+```
+
+## Backend: Java 21/Spring Boot
+
+**REST Controller** [kscodes](https://kscodes.com/java-21/build-a-simple-rest-api-with-java-21-and-spring-boot/)
+```java
+@RestController
+@RequestMapping("/api/cars")
+public class CarController {
+  @Autowired private CarService service;
+  
+  @GetMapping("/{id}")
+  public ResponseEntity<Car> get(@PathVariable Long id) { ... }
+  
+  @PostMapping
+  @Valid @RequestBody CarDto dto) {
+    return ResponseEntity.ok(service.create(dto));
+  }
+}
+```
+
+**Model (Record)** [github](https://github.com/dominikcebula/java21-spring-boot3-rest-api-jpa-h2-archetype)
+```java
+public record Car(Long id, String make, String model) {}
+```
+
+**Service/Repo** [dev](https://dev.to/codegreen/spring-boot-cheat-sheet-1nk6)
+```java
+@Service
+public class CarService {
+  @Autowired private CarRepository repo;
+  
+  public Car create(CarDto dto) {
+    Car car = new Car(...);
+    return repo.save(car);
+  }
+}
+@Repository
+public interface CarRepo extends JpaRepository<Car, Long> {}
+```
+
+**Annotations** [dev](https://dev.to/codegreen/spring-boot-cheat-sheet-1nk6)
+- `@Autowired`, `@Component`, `@Service`, `@Repository`  
+- `@Valid`, `@NotNull`, `@ExceptionHandler` for errors
+
+## Testing: Cypress/Jest
+
+**React/Jest (Unit)** [freecodecamp](https://www.freecodecamp.org/news/test-a-react-app-with-jest-testing-library-and-cypress/)
+```js
+import { render, screen } from '@testing-library/react';
+test('renders text', () => {
+  render(<Comp />);
+  expect(screen.getByText('Hello')).toBeInTheDocument();
+});
+```
+
+**Cypress (E2E)** [dev](https://dev.to/rxassim/testing-react-setup-unit-integration-and-e2e-using-jest-and-cypress-feat-graphql-4fj7)
+```js
+// cypress/e2e/car.cy.js
+cy.visit('/');
+cy.get('[data-testid="search"]').type('BMW');
+cy.get('.results').should('have.length.greaterThan', 0);
+```
+
+**Backend (JUnit)**  
+```java
+@Test
+void testCreateCar() {
+  Car car = service.create(dto);
+  assertThat(car.getId()).isNotNull();
+}
+```
+
+## CI/CD: GitHub Actions
+
+**Basic Pipeline** [github](https://github.blog/enterprise-software/ci-cd/build-ci-cd-pipeline-github-actions-four-steps/)
+```yaml
+# .github/workflows/ci.yml
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Frontend
+        run: npm ci && npm test
+      - name: Backend
+        run: mvn test
+```
+
+## Quick Review Questions
+
+| Topic | Key Prompt |
+|-------|------------|
+| React | "Build a searchable list with loading state" |
+| Spring | "Design REST for /api/search?query=BMW with pagination"  [kscodes](https://kscodes.com/java-21/build-a-simple-rest-api-with-java-21-and-spring-boot/) |
+| Testing | "Write Cypress test for form submit + backend validation"  [freecodecamp](https://www.freecodecamp.org/news/test-a-react-app-with-jest-testing-library-and-cypress/) |
+| Fullstack | "Handle 404/500 errors across FE/BE"  [linkedin](https://www.linkedin.com/posts/chandru15062004_hook-integration-bugs-are-the-1-reason-early-stage-activity-7424481993347936256-4iL4) |
+
+Print this or bookmark; practice by implementing a "car search" mini-app matching their marketplace. [adevinta](https://adevinta.com/jobs/senior-fullstack-engineer-d-f-m-consumer-orientation/)

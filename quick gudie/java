@@ -1,0 +1,341 @@
+. The Data Model (Java 21 Records)
+Use Records for DTOs. They are immutable, clean, and the "Senior" way to handle data in Java 21.
+
+Java
+public record CarRequest(
+    @NotBlank(message = "Make is required") String make,
+    @NotBlank(message = "Model is required") String model,
+    @Min(0) double price,
+    @Min(1900) int year,
+    String fuelType
+) {}
+2. The REST Controller
+This is the entry point. Always use ResponseEntity to control status codes.
+
+Java
+@RestController
+@RequestMapping("/api/cars")
+public class CarController {
+    private final CarService carService;
+
+    public CarController(CarService carService) {
+        this.carService = carService;
+    }
+
+    @GetMapping
+    public List<Car> getAllCars(@RequestParam(required = false) Double maxPrice) {
+        return carService.getCars(maxPrice);
+    }
+
+    @PostMapping
+    public ResponseEntity<Car> addCar(@Valid @RequestBody CarRequest request) {
+        Car savedCar = carService.saveCar(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedCar);
+    }
+}
+3. The Service Layer (Business Logic)
+This is where you show your "Senior" thinking. Use Java 21 Streams.
+
+Java
+@Service
+public class CarService {
+    private final CarRepository repository;
+
+    public CarService(CarRepository repository) {
+        this.repository = repository;
+    }
+
+    public List<Car> getCars(Double maxPrice) {
+        if (maxPrice == null) return repository.findAll();
+        
+        return repository.findAll().stream()
+            .filter(car -> car.getPrice() <= maxPrice)
+            .toList(); // Java 21 streamlined syntax
+    }
+
+    public Car saveCar(CarRequest req) {
+        // Senior Move: Validation before saving
+        if (repository.existsByMakeAndModel(req.make(), req.model())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Car already exists");
+        }
+        return repository.save(new Car(req));
+    }
+}
+4. The Repository (Data Access)
+Spring Data JPA handles the SQL for you.
+
+Java
+@Repository
+public interface CarRepository extends JpaRepository<Car, Long> {
+    boolean existsByMakeAndModel(String make, String model);
+}
+5. Global Error Handling
+This prevents your app from leaking stack traces and returns clean JSON.
+
+Java
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, String>> handleStatus(ResponseStatusException ex) {
+        return ResponseEntity.status(ex.getStatusCode())
+            .body(Map.of("error", ex.getReason()));
+    }
+}
+
+
+# Java 21 — Complete Guide 🎯
+
+---
+
+## 1. Records (Most Important)
+
+```java
+// Old way
+public class Car {
+  private String brand;
+  private int price;
+  
+  public Car(String brand, int price) {
+    this.brand = brand;
+    this.price = price;
+  }
+  public String getBrand() { return brand; }
+  public int getPrice() { return price; }
+}
+
+// Java 21 Records ✅
+record Car(String brand, int price) {}
+
+// Usage
+Car car = new Car("BMW", 50000);
+car.brand(); // getter automatic
+car.price(); // getter automatic
+```
+
+---
+
+## 2. Pattern Matching
+
+```java
+// Old way
+if (obj instanceof Car) {
+  Car car = (Car) obj; // extra cast needed
+  System.out.println(car.brand());
+}
+
+// Java 21 ✅
+if (obj instanceof Car car) {
+  System.out.println(car.brand()); // no cast needed
+}
+```
+
+---
+
+## 3. Sealed Classes
+
+```java
+// Only these classes can implement Vehicle
+sealed interface Vehicle 
+  permits Car, Truck, Motorcycle {}
+
+record Car(String brand) implements Vehicle {}
+record Truck(int payload) implements Vehicle {}
+```
+
+---
+
+## 4. Switch Expressions
+
+```java
+// Old way
+String type;
+switch (fuelType) {
+  case "PETROL": type = "Gas"; break;
+  case "DIESEL": type = "Diesel"; break;
+  default: type = "Unknown";
+}
+
+// Java 21 ✅
+String type = switch (fuelType) {
+  case "PETROL" -> "Gas";
+  case "DIESEL" -> "Diesel";
+  default -> "Unknown";
+};
+```
+
+---
+
+## 5. Text Blocks
+
+```java
+// Old way
+String json = "{\n" +
+  "  \"brand\": \"BMW\",\n" +
+  "  \"price\": 50000\n" +
+  "}";
+
+// Java 21 ✅
+String json = """
+  {
+    "brand": "BMW",
+    "price": 50000
+  }
+  """;
+```
+
+---
+
+## 6. Virtual Threads
+
+```java
+// Old threads — heavy, limited
+Thread thread = new Thread(() -> {
+  fetchCars();
+});
+
+// Java 21 Virtual Threads ✅
+Thread.ofVirtual().start(() -> {
+  fetchCars();
+});
+// Handles millions of requests
+// Spring Boot 3 uses this automatically
+```
+
+---
+
+## 7. Optional (Null Safety)
+
+```java
+// Avoid null pointer exceptions
+Optional<Car> car = carService.findById(id);
+
+// Old way
+if (car != null) {
+  return car.getBrand();
+}
+
+// Java 21 ✅
+return car
+  .map(Car::brand)
+  .orElse("Not found");
+```
+
+---
+
+## 8. Stream API
+
+```java
+List<Car> cars = getAllCars();
+
+// Filter + map + collect
+List<String> brands = cars.stream()
+  .filter(car -> car.price() < 50000)  // filter
+  .map(Car::brand)                      // transform
+  .distinct()                           // remove duplicates
+  .sorted()                             // sort
+  .collect(Collectors.toList());        // collect
+```
+
+---
+
+## 9. String Methods
+
+```java
+String brand = "  BMW  ";
+
+brand.strip();           // remove whitespace
+brand.isBlank();         // check if empty
+brand.repeat(3);         // "BMWBMWBMW"
+brand.contains("BM");    // true
+"BMW\nAudi".lines()      // split into lines
+  .collect(Collectors.toList());
+```
+
+---
+
+## 10. Common Collections
+
+```java
+// Immutable lists
+List<String> brands = List.of("BMW", "Audi", "Mercedes");
+
+// Immutable map
+Map<String, Integer> prices = Map.of(
+  "BMW", 50000,
+  "Audi", 45000
+);
+
+// Mutable list
+List<Car> cars = new ArrayList<>();
+cars.add(new Car("BMW", 50000));
+```
+
+---
+
+## Spring Boot + Java 21 Together:
+
+```java
+@RestController
+@RequestMapping("/api")
+public class CarController {
+
+  @GetMapping("/cars")
+  public List<Car> getCars(
+    @RequestParam(required = false) String brand
+  ) {
+    return brand == null 
+      ? carService.findAll()          // return all
+      : carService.findByBrand(brand); // filter
+  }
+
+  @GetMapping("/cars/{id}")
+  public ResponseEntity<Car> getCarById(
+    @PathVariable Long id
+  ) {
+    return carService.findById(id)
+      .map(ResponseEntity::ok)
+      .orElse(ResponseEntity.notFound().build());
+  }
+
+  @PostMapping("/cars")
+  public ResponseEntity<Car> createCar(
+    @RequestBody Car car
+  ) {
+    Car saved = carService.save(car);
+    return ResponseEntity.status(201).body(saved);
+  }
+}
+```
+
+---
+
+## Priority For Interview:
+
+| Topic | Priority | Why |
+|-------|---------|-----|
+| Records | 🔴 Must | Replaces boilerplate classes |
+| Pattern matching | 🔴 Must | Common in modern Java |
+| Switch expressions | 🔴 Must | Cleaner code |
+| Optional | 🔴 Must | Null safety |
+| Stream API | 🔴 Must | Filter/map lists |
+| Text blocks | 🟡 Good | Cleaner strings |
+| Virtual threads | 🟡 Good | Performance |
+| Sealed classes | 🟢 Nice | Less common |
+
+---
+
+## One Line For Each:
+
+| Feature | Remember |
+|---------|---------|
+| Records | Auto generates constructor, getters, equals |
+| Pattern matching | No need to cast after instanceof |
+| Switch expression | Use `->` instead of `case/break` |
+| Optional | Safely handle null values |
+| Streams | Filter/transform collections cleanly |
+| Virtual threads | Handle millions of requests efficiently |
+
+---
+
+**Bottom line:**
+> "Java 21 makes code cleaner with records, safer with pattern matching and Optional, and faster with virtual threads — all working seamlessly with Spring Boot" 🎯

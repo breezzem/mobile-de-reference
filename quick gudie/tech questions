@@ -1,0 +1,47 @@
+Frontend feature (Next.js + React + TS)
+Build a small user-facing feature in Next.js (e.g. search or filter for listings, a detail page, or a form flow) that calls an existing REST API and renders results.
+
+Implement at least one reusable, accessible UI component (e.g. Card/List with loading/error states, pagination, or sorting).
+
+Handle edge cases: empty state, loading state, error state, and basic performance considerations (memoization or avoiding unnecessary re-renders).
+
+Translate a simple Figma-style spec into a responsive layout and explain your tradeoffs (pixel-perfect vs. pragmatic).
+
+Backend feature (Java 21 + Spring Boot)
+Extend an existing Spring Boot REST API: add a new endpoint or modify an existing one for a new field/filter/sort option.
+
+Model a simple domain object (e.g. Vehicle, SearchQuery) with validation, DTOs vs entities, and clear separation of controller/service/repository.
+
+Add basic error handling (proper HTTP status codes, error payloads) and discuss how you’d log/monitor it in production.
+
+Write a small unit or integration test for the service/controller (JUnit/MockMVC or similar), showing how you think about test boundaries.
+
+Fullstack flow / debugging
+Given a small existing project, fix a bug that touches both frontend and backend (e.g. filter not applied, wrong field name, 400 error due to mismatch between frontend model and backend API).
+
+Trace a request end-to-end: from React component → API call → Spring controller → service → data layer, explaining where you’d add logs and tests.
+
+Refactor a piece of messy code (front or back) to be simpler and more readable without changing behavior, explaining your reasoning out loud.
+
+Testing & CI mindset
+Add or update tests for a new feature (unit tests in backend, component or integration tests in frontend; they explicitly mention Cypress for integration).
+​
+
+Explain how you’d structure test coverage (what to test at unit vs. integration vs. E2E) and where TDD would make sense.
+
+Describe how a GitHub Actions CI/CD pipeline would look for this repo (build, test, lint, maybe deploy), and what should block a merge.
+​
+
+Architecture & design questions (short, conversational)
+How you’d design a simple “search vehicles” or “save favorite vehicles” flow: data model, API shape, and frontend state.
+
+How you’d integrate SEO and performance concerns in a Next.js app (SSR/SSG, metadata, avoiding unnecessary client-side fetches). They highlight SEO and performance in their expectations for this team.
+
+How you decide when logic belongs in frontend vs backend, and how you keep APIs backward compatible when evolving features.
+
+Collaboration & seniority signals
+Pair-programming style: you talk to the two engineers as teammates, ask clarifying questions, propose a plan, then implement.
+
+Code reviews: they may ask you to “review” a small diff and comment on readability, testing, and potential bugs.
+
+Mentoring: explain how you’d help a mid-level dev improve a piece of code without just rewriting it yourself.

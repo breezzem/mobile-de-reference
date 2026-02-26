@@ -1,0 +1,315 @@
+# Next.js — Complete Guide 🎯
+
+---
+
+## 1. App Router Structure (Most Important)
+
+```
+app/
+  page.tsx              // → /
+  layout.tsx            // → shared layout
+  loading.tsx           // → loading state
+  error.tsx             // → error state
+  cars/
+    page.tsx            // → /cars
+    [id]/
+      page.tsx          // → /cars/123
+  api/
+    cars/
+      route.ts          // → /api/cars
+```
+
+---
+
+## 2. Server vs Client Components
+
+```typescript
+// Server Component (DEFAULT)
+// ✅ Can fetch data directly
+// ✅ Faster, no JS sent to browser
+// ❌ No hooks, no events
+async function CarsPage() {
+  const cars = await fetchCars();
+  return <CarList cars={cars} />;
+}
+
+// Client Component
+// ✅ Can use hooks and events
+// ❌ Slower, JS sent to browser
+"use client"
+function SearchBar() {
+  const [query, setQuery] = useState('');
+  return <input value={query} onChange={e => setQuery(e.target.value)} />;
+}
+```
+
+---
+
+## 3. Data Fetching
+
+```typescript
+// SSR — fresh data every request
+async function Page() {
+  const res = await fetch('/api/cars', {
+    cache: 'no-store' // ✅ always fresh
+  });
+  const cars: Car[] = await res.json();
+  return <CarList cars={cars} />;
+}
+
+// SSG — cached at build time
+async function Page() {
+  const res = await fetch('/api/cars', {
+    cache: 'force-cache' // ✅ cached
+  });
+  const cars: Car[] = await res.json();
+  return <CarList cars={cars} />;
+}
+
+// ISR — revalidate every X seconds
+async function Page() {
+  const res = await fetch('/api/cars', {
+    next: { revalidate: 60 } // ✅ refresh every 60s
+  });
+}
+```
+
+---
+
+## 4. Dynamic Routes
+
+```typescript
+// app/cars/[id]/page.tsx
+interface Props {
+  params: { id: string }
+}
+
+export default async function CarPage({ params }: Props) {
+  const car = await fetchCar(params.id);
+  
+  return (
+    <div>
+      <h1>{car.brand}</h1>
+      <p>€{car.price}</p>
+    </div>
+  );
+}
+```
+
+---
+
+## 5. Layout
+
+```typescript
+// app/layout.tsx — wraps every page
+export default function RootLayout({
+  children
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html>
+      <body>
+        <Navbar />
+        {children}  {/* page content goes here */}
+        <Footer />
+      </body>
+    </html>
+  );
+}
+```
+
+---
+
+## 6. Loading & Error States
+
+```typescript
+// app/cars/loading.tsx
+// Shows automatically while page loads
+export default function Loading() {
+  return <p>Loading cars...</p>;
+}
+
+// app/cars/error.tsx
+// Shows automatically on error
+"use client"
+export default function Error({
+  error,
+  reset
+}: {
+  error: Error,
+  reset: () => void
+}) {
+  return (
+    <div>
+      <p>Something went wrong</p>
+      <button onClick={reset}>Try again</button>
+    </div>
+  );
+}
+```
+
+---
+
+## 7. API Routes
+
+```typescript
+// app/api/cars/route.ts
+
+// GET /api/cars
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const brand = searchParams.get('brand');
+  
+  const cars = await getCars(brand);
+  return Response.json(cars);
+}
+
+// POST /api/cars
+export async function POST(request: Request) {
+  const body = await request.json();
+  const car = await createCar(body);
+  return Response.json(car, { status: 201 });
+}
+```
+
+---
+
+## 8. Metadata (SEO)
+
+```typescript
+// Static metadata
+export const metadata = {
+  title: 'Cars | mobile.de',
+  description: 'Find your perfect car'
+}
+
+// Dynamic metadata
+export async function generateMetadata({ params }) {
+  const car = await fetchCar(params.id);
+  return {
+    title: `${car.brand} | mobile.de`
+  }
+}
+```
+
+---
+
+## 9. Environment Variables
+
+```typescript
+// .env.local
+NEXT_PUBLIC_API_URL=http://localhost:8080  // browser accessible
+API_SECRET=mysecret                         // server only
+
+// Usage
+const url = process.env.NEXT_PUBLIC_API_URL; // client + server
+const secret = process.env.API_SECRET;        // server only
+```
+
+---
+
+## 10. CORS Fix / Proxy
+
+```typescript
+// next.config.js
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  async rewrites() {
+    return [{
+      source: '/api/:path*',
+      destination: 'http://localhost:8080/api/:path*'
+    }]
+  }
+}
+
+module.exports = nextConfig;
+```
+
+---
+
+## 11. Navigation
+
+```typescript
+// Link component
+import Link from 'next/link'
+
+<Link href="/cars">View Cars</Link>
+<Link href={`/cars/${car.id}`}>View Car</Link>
+
+// Programmatic navigation
+"use client"
+import { useRouter } from 'next/navigation'
+
+const router = useRouter();
+router.push('/cars');
+router.back();
+```
+
+---
+
+## 12. Image Optimization
+
+```typescript
+import Image from 'next/image'
+
+<Image
+  src="/car.jpg"
+  alt="BMW"
+  width={500}
+  height={300}
+  priority // ✅ load immediately
+/>
+```
+
+---
+
+## When To Use What:
+
+| Situation | Solution |
+|-----------|---------|
+| Need hooks/events | `use client` |
+| Fetch data on server | Server component |
+| Shared layout | layout.tsx |
+| Loading spinner | loading.tsx |
+| Error handling | error.tsx |
+| REST endpoint | route.ts |
+| SEO tags | metadata export |
+| Fix CORS | next.config.js rewrites |
+| Navigate programmatically | useRouter |
+
+---
+
+## Priority For Interview:
+
+| Topic | Priority |
+|-------|---------|
+| Server vs Client component | 🔴 Must |
+| App router structure | 🔴 Must |
+| Data fetching + cache options | 🔴 Must |
+| Dynamic routes | 🔴 Must |
+| API routes | 🟡 Good |
+| Loading/error files | 🟡 Good |
+| Environment variables | 🟡 Good |
+| CORS proxy fix | 🟡 Good |
+| Metadata/SEO | 🟢 Nice |
+| Image optimization | 🟢 Nice |
+
+---
+
+**One line for each:**
+
+| Concept | Remember |
+|---------|---------|
+| Server component | Default, faster, fetch directly, no hooks |
+| Client component | Add `use client`, needed for hooks/events |
+| SSR | `cache: 'no-store'` fresh every request |
+| SSG | `cache: 'force-cache'` built once |
+| ISR | `revalidate: 60` refresh every X seconds |
+| Dynamic route | `[id]/page.tsx` access via `params.id` |
+| API route | `route.ts` export GET/POST functions |
+
+---
+
+**Bottom line:**
+> "Next.js gives you file based routing, server components for fast data fetching, and fullstack capabilities with API routes — all built on React and Node.js" 🎯

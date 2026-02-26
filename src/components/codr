@@ -1,0 +1,77 @@
+import React from "react";
+import { useState, useEffect } from "react";
+//todo: import states missing
+type Vehicle = {
+  id: string;
+  title: string;
+  price: number;
+  fuelType: "petrol" | "diesel" | "electric" | "hybrid";
+};
+
+type Props = {
+  vehicles: Vehicle[];
+};
+
+export function VehicleList({ vehicles }: Props) {
+  const [query, setQuery] = React.useState("");
+  const [fuel, setFuel] = React.useState<"all" | Vehicle["fuelType"]>("all");
+  const [sort, setSort] = React.useState<"price-asc" | "price-desc">(
+    "price-asc"
+  );
+
+  //todo: filter has memeory leak, add useMemo
+  const filtered = vehicles.filter((v) => {
+    const matchesQuery =
+      v.title.toLowerCase().includes(query.toLowerCase());
+    const matchesFuel = fuel === "all" ? true : v.fuelType === fuel;
+    return matchesQuery && matchesFuel;
+  });
+// todo: sort has memory leak, add useMemo
+  const sorted = filtered.sort((a, b) => {
+    if (sort === "price-asc") {
+      return a.price - b.price;
+    }
+    return b.price - a.price;
+  });
+//todo: add loading and error states, handle empty states
+//todo: add pagination, infinite scroll, or load more button for large lists
+
+  return (
+    <div>
+      <div>
+      //todo:data not mapped correctly, add error handling for missing fields or incorrect types
+      //if user puts rubbish in search it should still work, add error handling for that add .include() check
+        <input
+          placeholder="Search by title"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <select
+          value={fuel}
+          onChange={(e) => setFuel(e.target.value as any)}
+        >
+          <option value="all">All</option>
+          <option value="petrol">Petrol</option>
+          <option value="diesel">Diesel</option>
+          <option value="electric">Electric</option>
+          <option value="hybrid">Hybrid</option>
+        </select>
+        <select
+          value={sort}
+          onChange={(e) => setSort(e.target.value as any)}
+        >
+          <option value="price-asc">Price ↑</option>
+          <option value="price-desc">Price ↓</option>
+        </select>
+      </div>
+//todo:data not mapped correctly, add error handling for missing fields or incorrect types
+      <ul>
+        {sorted.map((v) => (
+          <li key={v.id}>
+            {v.title} – {v.price} €
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

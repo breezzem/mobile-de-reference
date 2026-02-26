@@ -1,0 +1,177 @@
+# TypeScript Quick Guide 🎯
+
+---
+
+## Basic Types
+
+```typescript
+let name: string = "BMW";
+let price: number = 50000;
+let isAvailable: boolean = true;
+let tags: string[] = ["sedan", "luxury"];
+let anything: any = "avoid this!";
+```
+
+---
+
+## Interface vs Type
+
+```typescript
+// Interface — use for objects
+interface Car {
+  id: number;
+  brand: string;
+  price: number;
+  description?: string; // optional
+}
+
+// Type — similar but more flexible
+type Status = "available" | "sold" | "pending";
+```
+
+---
+
+## Typing Props
+
+```typescript
+interface ButtonProps {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}
+
+function Button({ label, onClick, disabled }: ButtonProps) {
+  return <button onClick={onClick}>{label}</button>;
+}
+```
+
+---
+
+## Typing useState
+
+```typescript
+const [cars, setCars] = useState<Car[]>([]);
+const [error, setError] = useState<string | null>(null);
+const [count, setCount] = useState<number>(0);
+```
+
+---
+
+## Typing API Response
+
+```typescript
+interface Car {
+  id: number;
+  brand: string;
+  price: number;
+}
+
+const response = await fetch('/api/cars');
+const data: Car[] = await response.json();
+```
+
+---
+
+## Typing Functions
+
+```typescript
+// Basic function
+function getPrice(car: Car): number {
+  return car.price;
+}
+
+// Arrow function
+const getPrice = (car: Car): number => car.price;
+
+// Async function
+const fetchCars = async (): Promise<Car[]> => {
+  const res = await fetch('/api/cars');
+  return res.json();
+}
+```
+
+---
+
+## Union Types
+
+```typescript
+// Can be one or the other
+let id: string | number = "abc123";
+id = 123; // also valid
+
+// Common use
+let error: string | null = null;
+```
+
+---
+
+## Optional vs Required
+
+```typescript
+interface Car {
+  id: number;          // required
+  brand: string;       // required
+  description?: string; // optional
+}
+```
+
+---
+
+## Generics
+
+```typescript
+// T is a placeholder for any type
+function getFirst<T>(items: T[]): T {
+  return items[0];
+}
+
+// Usage
+getFirst<Car>(cars);     // returns Car
+getFirst<string>(names); // returns string
+```
+
+---
+
+## Enums
+
+```typescript
+enum FuelType {
+  Petrol = "PETROL",
+  Diesel = "DIESEL",
+  Electric = "ELECTRIC"
+}
+
+// Usage
+const car: Car = {
+  fuelType: FuelType.Electric
+}
+```
+
+---
+
+## Type Assertion
+
+```typescript
+// When you know better than TypeScript
+const input = document.getElementById('search') as HTMLInputElement;
+input.value; // now TypeScript knows it's an input
+```
+
+---
+
+## Most Common In Interview:
+
+| Concept | Example |
+|---------|---------|
+| Interface | `interface Car { id: number }` |
+| Optional | `description?: string` |
+| Array type | `Car[]` |
+| Union | `string | null` |
+| Type useState | `useState<Car[]>([])` |
+| Type API | `const data: Car[] = await res.json()` |
+| Function return | `(): Promise<Car[]>` |
+
+---
+
+**One line to remember:**
+> "TypeScript is about telling the code exactly what shape your data is — so errors are caught before they reach the user" 🎯
